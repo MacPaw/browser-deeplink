@@ -29,12 +29,6 @@ inputs:
     description: "The command to use to release"
     required: false
     default: "release"
-  gpg-key-base64:
-    description: "The base64 encoded GPG key to use"
-    required: true
-  gpg-key-signing:
-    description: "The GPG signing key ID"
-    required: true
 outputs:
   release-ready:
     description: "Random number"
@@ -42,11 +36,12 @@ outputs:
 runs:
   using: composite
   steps:
+    # changeset tag creates annotated tags locally; the action pushes them and the version commit through the API.
     - name: Configure git user
-      uses: ./.github/actions/github-config
-      with:
-        gpg-key-base64: ${{ inputs.gpg-key-base64 }}
-        gpg-key-signing: ${{ inputs.gpg-key-signing }}
+      shell: bash
+      run: |
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
     - name: Prepare node
       uses: ./.github/actions/prepare-node
@@ -65,6 +60,7 @@ runs:
         title: ${{ inputs.release-pr-title }}
         commit: ${{ inputs.release-commit-message }}
         setupGitUser: false
+        commitMode: github-api
       env:
         GITHUB_TOKEN: ${{ inputs.github-token }}
 
