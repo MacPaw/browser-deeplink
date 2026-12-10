@@ -5,6 +5,10 @@ on:
     branches:
       - release
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   release:
     name: Create release
@@ -16,11 +20,10 @@ jobs:
     outputs:
       releaseReady: ${{ steps.releaseOutputs.outputs.releaseReady }}
     steps:
-      - name: Cancel previous jobs
-        uses: styfle/cancel-workflow-action@0.11.0
-
       - name: Checkout
         uses: actions/checkout@v3
+        with:
+          persist-credentials: false
 
       - name: Make a release if needed
         uses: ./.github/actions/release
@@ -46,11 +49,10 @@ jobs:
     needs: release
     if: ${{ needs.release.outputs.releaseReady == 'true' }}
     steps:
-      - name: Cancel previous jobs
-        uses: styfle/cancel-workflow-action@0.11.0
-
       - name: Checkout
         uses: actions/checkout@v3
+        with:
+          persist-credentials: false
 
       - name: Prepare
         uses: ./.github/actions/prepare-packages
@@ -67,11 +69,10 @@ jobs:
       id-token: write # Required for OIDC/Trusted Publishing
       contents: read # Required to checkout code
     steps:
-      - name: Cancel previous jobs
-        uses: styfle/cancel-workflow-action@0.11.0
-
       - name: Checkout
         uses: actions/checkout@v3
+        with:
+          persist-credentials: false
 
       - name: Publish to NPM
         uses: ./.github/actions/publish
@@ -87,11 +88,10 @@ jobs:
     runs-on: ubuntu-latest
     continue-on-error: false
     steps:
-      - name: Cancel previous jobs
-        uses: styfle/cancel-workflow-action@0.11.0
-
       - name: Checkout
         uses: actions/checkout@v3
+        with:
+          persist-credentials: false
 
       - name: Publish to NPM
         uses: ./.github/actions/publish
